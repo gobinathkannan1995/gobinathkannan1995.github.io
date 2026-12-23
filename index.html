@@ -355,6 +355,15 @@ footer h2{margin:0 auto 18px}footer p{max-width:620px;margin-inline:auto}
 @media(max-width:560px){.wrap{padding-inline:20px}nav .wrap{gap:14px;height:62px}.logo{font-size:12px !important}nav a.lnk{font-size:10px;letter-spacing:0}nav a.opt{display:none}h1{font-size:clamp(38px,10vw,54px)}.hero .wrap{padding-top:50px;padding-bottom:62px}.chip{width:92px;height:92px}.status{font-size:10.5px}.lead{font-size:15px}.btn{font-size:11px;padding:12px 14px}.stats{grid-template-columns:1fr 1fr;padding:0 9px}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.stat b{font-size:26px}.stat span{font-size:11px}.project{padding:22px 19px}.project p,.project ul.points li{font-size:14px}.life{grid-template-columns:1fr;row-gap:41px}.step{padding:24px}.step .pin{margin-top:-44px}.boards{gap:15px}.fpga-lcd{grid-template-columns:repeat(2,minmax(0,1fr))}.scope-top,.scope-bot{font-size:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.project,.skill{transition:none}.project:hover,.skill:hover,.btn:hover{transform:none}}
 
+/* number check before email / CV */
+#cap{width:min(380px,calc(100vw - 32px));padding:24px;border:1px solid #39515c;border-radius:14px;background:var(--panel);color:var(--text)}
+#cap::backdrop{background:#04080cd9}
+#cap h3{margin:0 0 4px}#cap p{margin:0 0 14px;font-size:14px}
+.cap-row{display:flex;gap:10px;align-items:center}.cap-row canvas{width:200px;height:64px;border-radius:8px}
+#cap .btn{cursor:pointer}#cap .btn:not(.primary){background:var(--panel-2);color:var(--text)}
+#cap-i{width:200px;margin-top:12px;padding:10px 12px;font:700 20px var(--mono);letter-spacing:.3em;color:var(--text);background:#060a0e;border:1px solid #39515c;border-radius:8px}
+#cap-m{min-height:22px;margin:4px 0;font-size:13px;color:var(--yellow)}
+#cap .cap-note{color:var(--muted)}#cap .cap-note b{color:var(--text)}
 </style>
 </head>
 <body>
@@ -385,7 +394,7 @@ footer h2{margin:0 auto 18px}footer p{max-width:620px;margin-inline:auto}
       Most recently I was the sole firmware owner of an electric vehicle instrument cluster, which I took to production
       in about 70–80 vehicles, together with the CAN bootloader and the OTA update system for the fleet.</p>
       <div class="btns">
-        <a class="btn primary" href="Gobinath_Kannan_CV.pdf">↓ download CV</a>
+        <a class="btn primary js-cv" href="#contact" role="button">↓ download CV</a>
         <a class="btn js-contact" href="#contact" role="button">✉ show email</a>
         <a class="btn" href="https://www.linkedin.com/in/gobinath-kannan">in linkedin</a>
       </div>
@@ -1843,6 +1852,21 @@ footer h2{margin:0 auto 18px}footer p{max-width:620px;margin-inline:auto}
   </div>
 </section>
 
+<dialog id="cap" aria-labelledby="cap-t">
+  <form id="cap-f" autocomplete="off">
+    <h3 id="cap-t">Quick check</h3>
+    <p>Please type the 5 numbers you see.</p>
+    <div class="cap-row">
+      <canvas id="cap-c" width="400" height="128" role="img" aria-label="Picture with 5 numbers. If you cannot read it, please contact me on LinkedIn."></canvas>
+      <button type="button" class="btn" id="cap-n" aria-label="New numbers">↻</button>
+    </div>
+    <input id="cap-i" inputmode="numeric" maxlength="5" aria-label="The 5 numbers" required>
+    <div id="cap-m" role="alert"></div>
+    <p class="cap-note">Real job enquiries are welcome.<br><b>Please do not send spam, career coaching or marketing emails.</b></p>
+    <div class="cap-row"><button class="btn primary">continue</button><button type="button" class="btn" id="cap-x">cancel</button></div>
+  </form>
+</dialog>
+
 <footer id="contact">
   <div class="wrap">
     <div class="label">// 06 &nbsp;contact</div>
@@ -1852,12 +1876,13 @@ footer h2{margin:0 auto 18px}footer p{max-width:620px;margin-inline:auto}
       Gobinath Kannan, Senior Embedded Software Engineer<br>
       <span class="p">$</span> cat contact.txt<br>
       email &nbsp;&nbsp;&nbsp;: <a href="#contact" role="button" class="js-contact">[ click to show ]</a><br>
+      note &nbsp;&nbsp;&nbsp;&nbsp;: real job enquiries are welcome. Please, no spam, career coaching or marketing emails.<br>
       linkedin : <a href="https://www.linkedin.com/in/gobinath-kannan">linkedin.com/in/gobinath-kannan</a><br>
       location : Munich area, Germany (permanent residence permit)<br>
       language : English (working language), German (actively improving)
     </div>
     <div class="btns" style="justify-content:center">
-      <a class="btn primary" href="Gobinath_Kannan_CV.pdf">↓ download CV</a>
+      <a class="btn primary js-cv" href="#contact" role="button">↓ download CV</a>
       <a class="btn js-contact" href="#contact" role="button">✉ show email</a>
     </div>
   </div>
@@ -1866,21 +1891,52 @@ footer h2{margin:0 auto 18px}footer p{max-width:620px;margin-inline:auto}
 <script>
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- contact: address is only put together after a click ---------- */
+/* ---------- number check: email and CV link are only put together after it is solved ---------- */
 (() => {
-  const k = ['NTk5MTgybmFubmFrZw==', 'bW9jLmxpYW1n'];
-  const links = document.querySelectorAll('.js-contact');
-  const show = e => {
-    e.preventDefault();
-    const a = k.map(x => [...atob(x)].reverse().join('')).join(String.fromCharCode(64));
-    links.forEach(l => {
-      l.textContent = a;
-      l.href = 'mail' + 'to:' + a;
-      l.removeAttribute('role');
-      l.removeEventListener('click', show);
+  const k = ['NTk5MTgybmFubmFrZw==', 'bW9jLmxpYW1n', 'ZmRwLlZDX25hbm5hS19odGFuaWJvRw=='], un = x => [...atob(x)].reverse().join('');
+  const $ = id => document.getElementById(id);
+  const box = $('cap'), cv = $('cap-c'), inp = $('cap-i'), msg = $('cap-m');
+  let code = '', want = '';
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const draw = () => {
+    code = Array.from({ length: 5 }, () => Math.floor(rnd(0, 10))).join('');
+    const g = cv.getContext('2d'), w = cv.width, h = cv.height, col = ['#3ddc97', '#4cc9f0', '#f4d35e', '#e0a458'];
+    g.fillStyle = '#060a0e'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) { g.fillStyle = col[i % 4] + '77'; g.fillRect(rnd(0, w), rnd(0, h), 3, 3); }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    [...code].forEach((c, i) => {
+      g.save(); g.translate(48 + i * 76, h / 2 + rnd(-14, 14)); g.rotate(rnd(-.38, .38));
+      g.font = 'bold ' + Math.round(rnd(66, 82)) + 'px Consolas, monospace';
+      g.fillStyle = col[Math.floor(rnd(0, 4))]; g.fillText(c, 0, 0); g.restore();
     });
+    g.lineWidth = 3;
+    for (let i = 0; i < 4; i++) {
+      g.strokeStyle = col[i] + '99'; g.beginPath(); g.moveTo(0, rnd(0, h));
+      g.bezierCurveTo(w / 3, rnd(0, h), w / 1.5, rnd(0, h), w, rnd(0, h)); g.stroke();
+    }
+    inp.value = '';
   };
-  links.forEach(l => l.addEventListener('click', show));
+  const ask = what => e => {
+    if (e.currentTarget.dataset.ok) return;
+    e.preventDefault(); want = what; msg.textContent = ''; draw(); box.showModal(); inp.focus();
+  };
+  const mails = document.querySelectorAll('.js-contact'), cvs = document.querySelectorAll('.js-cv');
+  mails.forEach(l => l.addEventListener('click', ask('mail')));
+  cvs.forEach(l => l.addEventListener('click', ask('cv')));
+  $('cap-n').onclick = () => { draw(); inp.focus(); };
+  $('cap-x').onclick = () => box.close();
+  $('cap-f').onsubmit = e => {
+    e.preventDefault();
+    if (inp.value.trim() !== code) { draw(); msg.textContent = 'Not correct. Please try the new numbers.'; inp.focus(); return; }
+    box.close();
+    if (want === 'mail') {
+      const a = un(k[0]) + String.fromCharCode(64) + un(k[1]);
+      mails.forEach(l => { l.textContent = a; l.href = 'mail' + 'to:' + a; l.dataset.ok = 1; l.removeAttribute('role'); });
+    } else {
+      cvs.forEach(l => { l.href = un(k[2]); l.dataset.ok = 1; l.removeAttribute('role'); });
+      cvs[0].click();
+    }
+  };
 })();
 
 /* ---------- typing line ---------- */
